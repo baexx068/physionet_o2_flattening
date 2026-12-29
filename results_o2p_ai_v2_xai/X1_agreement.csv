@@ -1,0 +1,4 @@
+shap,spearman_rho,top1_same,top3_same,top3_overlap,top5_overlap,speed_slope_rank,top3
+mean_abs_shap_rep0,0.8610389610389609,True,True,3,4,1,speed_slope · rer_c · elapsed_c
+mean_abs_shap_all,0.8428571428571429,True,True,3,4,1,speed_slope · rer_c · elapsed_c
+mean_abs_shap_pathdep_rep0,0.8805194805194804,True,True,3,4,1,speed_slope · rer_c · elapsed_c

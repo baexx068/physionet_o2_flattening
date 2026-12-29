@@ -1,0 +1,17 @@
+statistic,n_pairs,estimate,lo,hi,boot_undefined,decision
+weighted kappa (linear),59.0,-0.06049978079789553,-0.2302837076097419,0.1327400439942932,0.0,개인 고유 특성으로 볼 수 없다(상한 < 0.40)
+weighted kappa (quadratic),59.0,-0.10066877859908496,-0.3434051093978065,0.15123906029721626,0.0,개인 고유 특성으로 볼 수 없다(상한 < 0.40)
+Gwet AC1 (3 categories),59.0,0.16959887403237162,-0.01882284065175719,0.3729976884642672,0.0,개인 고유 특성으로 볼 수 없다(상한 < 0.40)
+Dci kappa (decline vs not),59.0,-0.012254901960784442,-0.19128586609989412,0.2601880877742949,0.0,개인 고유 특성으로 볼 수 없다(상한 < 0.40)
+crosstab test1=decline test2=decline,59.0,1.0,,,,
+crosstab test1=decline test2=plateau,59.0,4.0,,,,
+crosstab test1=decline test2=rise,59.0,3.0,,,,
+crosstab test1=plateau test2=decline,59.0,4.0,,,,
+crosstab test1=plateau test2=plateau,59.0,19.0,,,,
+crosstab test1=plateau test2=rise,59.0,13.0,,,,
+crosstab test1=rise test2=decline,59.0,3.0,,,,
+crosstab test1=rise test2=plateau,59.0,8.0,,,,
+crosstab test1=rise test2=rise,59.0,4.0,,,,
+first-test prevalence decline (n=510),,0.15294117647058825,0.1243068777397872,0.18676467181470505,,
+first-test prevalence plateau (n=510),,0.6039215686274509,0.560849787489195,0.6454395225312112,,
+first-test prevalence rise (n=510),,0.24313725490196078,0.20791693477917375,0.28219816686850124,,

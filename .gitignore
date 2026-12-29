@@ -12,3 +12,17 @@ results_o2p_v3/
 results_o2p_ai_v2/
 __pycache__/
 .ipynb_checkpoints/
+
+# participant-level outputs of the supplementary / post hoc scripts
+results_o2p_ai_v2_supp_oof/
+**/X1_shap_values_*.csv
+supplementary/
+
+# participant- or test-level outputs of the post hoc scripts (ph1b, ph2b) and other per-test files
+per_test*.csv
+F1_data.csv
+F2_data.csv
+F3_data.csv
+*_oof_all.csv
+X1_shap_values_*.csv
+screen_ids.csv

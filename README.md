@@ -16,11 +16,17 @@ Participant-level derived files (test-level O₂ pulse slopes and classification
 
 | Folder | What it holds | Used in the manuscript |
 |---|---|---|
-| `code_o2p_v3/o2p_flattening.ipynb` | Main analysis: data split, O₂ pulse slope, prevalence (P1), test–retest κ (P2), secondary S1–S3, sensitivity SE1–SE10, influence and outlier checks, figures | Methods, Results, Tables 1–2, Figs. 1–5 |
-| `code_o2p_ai_v2/o2p_ai.ipynb` | Secondary machine-learning tasks A1–A4 (scikit-learn, Keras) | Secondary machine-learning section, Fig. 6 |
+| `code_o2p_v3/o2p_flattening.ipynb` | Main analysis: data split, O₂ pulse slope, prevalence (P1), test–retest κ (P2), secondary S1–S3, sensitivity SE1–SE10, influence and outlier checks, figures | Methods, Results, Tables 1–2, Figs. 2–4 |
+| `code_o2p_ai_v2/o2p_ai.ipynb` | Secondary machine-learning tasks A1–A4 (scikit-learn, Keras) | Secondary machine-learning section, Fig. 5 |
 | `code_o2p_manuscript/` | `build_results_draft.py` writes the Results text and Tables 1–2 from the result files; `verify_o2p.py` checks every number in the manuscript text against the result files | Results, Tables |
+| `code_o2p_manuscript/make_figures.py` · `supp_ai_oof.py` · `supp_ai_figures.py` | Manuscript Figures 1–5 (Fig. 1: sample flow and analysis windows) and supplementary Figures S1–S6 and Table S1 from the result files; `supp_ai_oof.py` regenerates the per-test out-of-fold predictions of A1 and A3 (same code, seeds and library versions; fold metrics compared with the author run in `match_check.csv`) | Figs. 1–5, Figs. S1–S5, Table S1 |
+| `code_o2p_ai_v2_xai/o2p_xai.py` | Post hoc model explanation of the A1 random forest: SHAP (interventional and path-dependent TreeSHAP), grouped permutation importance, accumulated local effects (requires `shap`) | Fig. S6 |
+| `results_o2p_ai_v2_xai/` | Aggregate results of the post hoc explanation (author run); per-test SHAP values are not included (checksums in `SHA256SUMS.txt`) | Fig. S6 |
 | `results_o2p_v3_pi/` | Aggregate results of the main notebook (author's run) | as above |
 | `results_o2p_ai_v2_pi/` | Aggregate results of the machine-learning notebook (author's run) | as above |
+| `code_ph1b/ph1b.py` · `results_ph1b/` | Post hoc (added after peer review): reliability of the continuous O₂ pulse slope in the 59 test–retest pairs — ICC(2,1), Bland–Altman limits of agreement, MDC95 (`ph1_icc.csv`, `ph1_ba.csv`), three categories (declining, plateau, rising; `ph1_cat3.csv`), peak RER of the two tests and agreement after excluding pairs that differed by more than 0.10 (`ph1_rer.csv`, `ph1_rer_excl.csv`), tests with rising V̇O₂ (`ph1_vo2up.csv`) | Post hoc reliability analyses |
+| `code_ph2b/ph2b.py` · `results_ph2b/` | Post hoc (added after peer review): end of exercise redefined at the first fall in speed, final 10 s and 20 s removed, ramp tests only (`ph2_end_sens.csv`); classification of tests as ramp or step from the speed record and prevalence by protocol (`ph2_protocol.csv`) | Post hoc end-point and protocol analyses |
+| `checks/runinfo.py` | Helper imported by `ph1b.py` and `ph2b.py` (writes `run_info.json`, refuses to overwrite an existing output folder) | – |
 
 Key files: `P1_prevalence.csv`, `P2_kappa.csv`, `sensitivity.csv` (SE1–SE10), `S2_logistic.csv`, `S3_definitions.csv`, `ramp_strata.csv`, `posthoc.csv`, `sample_flow.csv`, `engine_check.csv`, `decisions.json`, `run_info.json` (checksums, seeds, versions); `A1_summary.csv`–`A4_repeat.csv` for the machine-learning tasks.
 
@@ -38,6 +44,10 @@ jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeou
 
 Environment variables (optional): `O2P_RAW` (raw folder), `O2P_OUT` (output folder; a notebook stops rather than overwrite an existing one), `O2P_PERTEST` (input of notebook 2). The notebooks write to `results_o2p_v3/` and `results_o2p_ai_v2/`; the folders with the suffix `_pi` hold the author's run used for the manuscript.
 
+Supplementary and post hoc scripts (Python 3.12, scikit-learn 1.9.0, numpy 2.4.6, shap 0.54.1): `python code_o2p_manuscript/supp_ai_oof.py results_o2p_ai_v2 results_o2p_ai_v2_supp_oof`, then `python code_o2p_ai_v2_xai/o2p_xai.py results_o2p_ai_v2 results_o2p_ai_v2_supp_oof results_o2p_ai_v2_xai` and `python code_o2p_manuscript/supp_ai_figures.py results_o2p_ai_v2 results_o2p_ai_v2_supp_oof supplementary results_o2p_ai_v2_xai`.
+
+Post hoc analyses added after peer review (run after the main notebook; they read `results_o2p_v3/per_test.csv`, and `ph2b.py` also reads the raw files): `python code_ph1b/ph1b.py <new output folder>` and `python code_ph2b/ph2b.py <new output folder>`. Environment variables (optional): `O2P_V3` (folder with `per_test.csv` and `P2_kappa.csv`), `O2P_RAW`. In the public copies of these two scripts only the input paths and labels were changed; a re-run with the author's inputs reproduced the result files in `results_ph1b/` and `results_ph2b/`. Their per-test outputs (`per_test_ph2.csv`, `figures/F1_data.csv`, `figures/F3_data.csv`) are not included.
+
 To check the manuscript numbers after a re-run: `python code_o2p_manuscript/verify_o2p.py results_o2p_v3 results_o2p_ai_v2 <manuscript folder>` (the manuscript text itself is not part of this repository until publication).
 
 Each notebook first verifies its statistical engine (Wilson interval, Cohen κ, least-squares slope, logistic regression, AUC, Nadeau–Bengio interval, participant-disjoint splits; see `engine_check.csv`) and stops if a check fails. Code comments and printed messages are partly in Korean.
@@ -46,7 +56,8 @@ Each notebook first verifies its statistical engine (Wilson interval, Cohen κ, 
 
 - Participants were split 30% screening / 70% sealed with a fixed seed (20261021); all primary estimates come from the sealed subset.
 - The notebooks were run by the author (Windows 11, versions in `requirements.txt`) and independently in a Linux container with scikit-learn 1.8.0. The primary and secondary estimates were identical to at least ten decimal places and all 19 decisions agreed; machine-learning estimates differed by up to 0.096 because of library versions. Keras training uses `set_random_seed` with operation determinism, so a re-run is identical only on the same machine and versions.
-- Outside the pre-specified plan: two tests were excluded post hoc for implausible gas signals (results before exclusion are reported); the protocol analyses SE8–SE10 are data-informed (motivated by the machine-learning results); two exclusion analyses are labelled post hoc in `posthoc.csv`.
+- Post hoc analyses after peer review: `ph1b` (ICC of the continuous slope, Bland–Altman limits of agreement, MDC95, three-category classification, peak RER) and `ph2b` (redefinition of the end of exercise, removal of the final 10 s and 20 s, classification of tests as ramp or step) were added after peer review. They are post hoc and do not replace the pre-specified decisions on prevalence (P1) and test–retest agreement (P2). The ramp-only analysis was added after the first post hoc results had been seen. Post hoc results whose upper confidence limit for κ exceeds 0.40 are inconclusive.
+- Outside the pre-specified plan: the model explanations of Fig. S6 (SHAP, grouped permutation importance, accumulated local effects) are post hoc; two tests were excluded post hoc for implausible gas signals (results before exclusion are reported); the protocol analyses SE8–SE10 are data-informed (motivated by the machine-learning results); two exclusion analyses are labelled post hoc in `posthoc.csv`.
 
 ## Notes
 

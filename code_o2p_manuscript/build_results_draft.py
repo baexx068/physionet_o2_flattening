@@ -6,7 +6,9 @@
 import sys, os, json
 import numpy as np, pandas as pd
 
-V3, AI, OUT, V12 = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]   # V12 = results_o2p_v2/v1_vs_v2.csv (사후 제외 전후)
+V3, AI, OUT, V12 = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
+XAI = sys.argv[5]   # results_o2p_ai_v2_xai (사후 XAI, 보충 Fig. S6)
+SUPPF = sys.argv[6]   # supplementary 그림 폴더(supp_checks.csv — Fig. 5d 중앙값; LR · RF는 PI fold 값과 동일한 재실행 예측)   # V12 = results_o2p_v2/v1_vs_v2.csv (사후 제외 전후)
 os.makedirs(OUT, exist_ok=True)
 r = lambda f: pd.read_csv(os.path.join(V3, f))
 ra = lambda f: pd.read_csv(os.path.join(AI, f))
@@ -73,34 +75,34 @@ A('## Participants and analytic samples')
 A('')
 A(f"Of {g('tests_total')} tests from {g('tests_total','participants')} participants, {excl_total} were excluded for signal artefacts, "
   f"{g('excl_age_lt18')} were from participants younger than 18 years and {g('excl_not_evaluable_main')} had fewer than eight valid 10-s bins in the final 120 s, "
-  f"leaving {g('evaluable_adult')} evaluable tests from {g('evaluable_adult','participants')} adults. The screening subset set aside "
+  f"leaving {g('evaluable_adult')} evaluable tests from {g('evaluable_adult','participants')} adults (Fig. 1a). The screening subset set aside "
   f"{g('screen_30pct_set_aside')} tests from {g('screen_30pct_set_aside','participants')} participants, and the sealed subset contained "
   f"{g('sealed_tests')} tests from {g('sealed_tests','participants')} participants. The prevalence analysis used the first test of each of these "
   f"{len(P1S)} participants ({int((P1S.sex == 0).sum())} men, {int((P1S.sex == 1).sum())} women; Table 1), and {PR.subj.nunique()} participants contributed a test–retest pair "
-  f"(median interval {gap.median():.1f} years, IQR {gap.quantile(.25):.1f}–{gap.quantile(.75):.1f}, from the recorded ages).")
+  f"(median interval {gap.median():.1f} years, interquartile range (IQR) {gap.quantile(.25):.1f}–{gap.quantile(.75):.1f}, from the recorded ages).")
 A('')
 A(f"The two tests excluded for implausible gas signals were identified after the first analysis of the sealed subset (post hoc exclusion); both were first tests without flattening and neither belonged to a test–retest pair. "
   f"Before their exclusion, prevalence was {pct(vv('P1_prevalence.csv','p').v1)}% (95% CI {ci_pct(vv('P1_prevalence.csv','lo').v1, vv('P1_prevalence.csv','hi').v1)}; n = {int(vv('P1_prevalence.csv','n').v1)}) "
   f"and the odds ratio for the peak respiratory exchange ratio {f2(vv('S2_logistic.csv','rer01_OR').v1)} ({ci2(vv('S2_logistic.csv','rer01_lo').v1, vv('S2_logistic.csv','rer01_hi').v1)}); κ was unchanged.")
 A('')
-A('## Prevalence and test–retest agreement (Fig. 1)')
+A('## Prevalence and test–retest agreement (Fig. 2)')
 A('')
-A(f"The O₂ pulse slope over the final 120 s was ≤ 0 in {int(P1.k)} of {int(P1.n)} first tests, a prevalence of {pct(P1.p)}% (95% CI {ci_pct(P1.lo, P1.hi)}; Fig. 1a, b). "
+A(f"The O₂ pulse slope over the final 120 s was ≤ 0 in {int(P1.k)} of {int(P1.n)} first tests, a prevalence of {pct(P1.p)}% (95% CI {ci_pct(P1.lo, P1.hi)}; Fig. 2a, c). "
   f"The lower confidence limit exceeded the pre-specified 10% threshold, and the interval lay above both the 20% reported in elite soccer players {{Perim, 2011}} "
   f"and the 35% reported in healthy untrained adults, in whom flattening was counted at any point of the test {{Mainzer, 2026}}.")
 A('')
 A(f"In the {int(P2.n_pairs)} test–retest pairs, both tests were classified as flattening in {int(P2.both_pos)} pairs, neither in {int(P2.both_neg)}, and the classification changed in "
-  f"{int(P2.discordant)} (raw agreement {pct(P2.agree, 0)}%; Fig. 1c). Cohen κ was {f2(P2.kappa)} (95% CI {ci2(P2.lo, P2.hi)}); because the upper limit was below 0.40, "
+  f"{int(P2.discordant)} (raw agreement {pct(P2.agree, 0)}%; Fig. 2b, d). Cohen κ was {f2(P2.kappa)} (95% CI {ci2(P2.lo, P2.hi)}); because the upper limit was below 0.40, "
   f"flattening could not be regarded as a reproducible characteristic of the individual in these data.")
 A('')
-A('## Robustness and sensitivity analyses (Fig. 2)')
+A('## Robustness and sensitivity analyses (Fig. 2c, d)')
 A('')
 w60, w180, b30 = se('SE2', 'P1'), se('SE3', 'P1'), se('SE1', 'P1')
 p1r = SE[SE.analysis == 'P1']
 LBL = {'SE3': '180-s window, below 35%', 'SE8': 'standard ramp only, including 35%'}
 not_above = [LBL.get(x.id, x.label) + ('' if x.id in LBL else (', below 35%' if x.hi < .35 else ', including 35%')) for x in p1r.itertuples() if x.lo <= .35]
 A(f"Prevalence depended on the length of the analysis window: {pct(w60.est)}% (95% CI {ci_pct(w60.lo, w60.hi)}) with 60 s and {pct(w180.est)}% "
-  f"({ci_pct(w180.lo, w180.hi)}) with 180 s, compared with {pct(b30.est)}% ({ci_pct(b30.lo, b30.hi)}) when 30-s instead of 10-s bins were used over 120 s (Fig. 2). "
+  f"({ci_pct(w180.lo, w180.hi)}) with 180 s, compared with {pct(b30.est)}% ({ci_pct(b30.lo, b30.hi)}) when 30-s instead of 10-s bins were used over 120 s (Fig. 2c). "
   f"Including participants younger than 18 years ({pct(se('SE4','P1').est)}%, n = {int(se('SE4','P1').n)}), all sealed tests with participant-clustered intervals "
   f"({pct(se('SE5','P1').est)}%, n = {int(se('SE5','P1').n)} tests), the full data set including the screening subset ({pct(se('SE6','P1').est)}%, n = {int(se('SE6','P1').n)}) "
   f"and only tests with a peak respiratory exchange ratio ≥ 1.05 ({pct(se('SE7','P1').est)}%, n = {int(se('SE7','P1').n)}) gave similar estimates. "
@@ -108,10 +110,10 @@ A(f"Prevalence depended on the length of the analysis window: {pct(w60.est)}% (9
   f"{len(not_above)} analyses ({'; '.join(not_above)}).")
 A('')
 p2r = SE[(SE.analysis == 'P2') & SE.est.notna()]
-A(f"Across the pre-specified sensitivity analyses, κ ranged from {f2(p2r.est.min())} to {f2(p2r.est.max())} and no upper confidence limit reached 0.40 "
+A(f"Across the pre-specified sensitivity analyses, κ ranged from {f2(p2r.est.min())} to {f2(p2r.est.max())} and no upper confidence limit reached 0.40 (Fig. 2d) "
   f"(highest {f2(p2r.hi.max())}; n = {int(p2r.n.min())}–{int(p2r.n.max())} pairs). Two post hoc analyses led to the same conclusions: excluding tests with a peak respiratory exchange ratio "
   f"outside 0.9–1.6 ({pct(ph('PH1','P1').est)}%, n = {int(ph('PH1','P1').n)}; κ {f2(ph('PH1','P2').est)}) and excluding all flagged outlier candidates "
-  f"({pct(ph('PH2','P1').est)}%, n = {int(ph('PH2','P1').n)}; κ {f2(ph('PH2','P2').est)}). The outlier rules flagged {OLP.id_test.nunique()} of the {len(P1S)} first tests "
+  f"({pct(ph('PH2','P1').est)}%, n = {int(ph('PH2','P1').n)}; κ {f2(ph('PH2','P2').est)}; {int(ph('PH2','P1').n) - (len(P1S) - OLP.id_test.nunique())} participants whose first test was flagged contributed their next test). The outlier rules flagged {OLP.id_test.nunique()} of the {len(P1S)} first tests "
   f"({int((OLP.rule.str.startswith('robust')).sum())} robust z-score flags and {int((OLP.rule.str.startswith('valid')).sum())} values outside the plausible ranges, "
   f"{int((OLP.rule.str.startswith('valid') & (OLP.variable == 'rer_peak')).sum())} of them for the peak respiratory exchange ratio).")
 A('')
@@ -133,7 +135,7 @@ rer = S2.loc['rer01']; age = S2.loc['age10']
 oth = [t for t in ['age10', 'sex', 'vo2kg5', 'phr5', 'spd1']]
 A(f"In the pre-specified model, a higher peak respiratory exchange ratio was associated with flattening (odds ratio {f2(rer.OR)} per 0.1, 95% CI {ci2(rer.lo, rer.hi)}; "
   f"Holm-adjusted P {pv(rer.p_holm)}). For age the odds ratio was {f2(age.OR)} per 10 years ({ci2(age.lo, age.hi)}; unadjusted P {pv(age.p)}, Holm-adjusted P {pv(age.p_holm)}); "
-  f"the intervals for sex, VO₂peak, percentage of predicted maximal heart rate and peak speed included 1 (Holm-adjusted P {pv(min(S2.loc[t,'p_holm'] for t in ['sex','vo2kg5','phr5','spd1']))}). "
+  f"the intervals for sex, peak oxygen uptake (VO₂peak), percentage of predicted maximal heart rate and peak speed included 1 (Holm-adjusted P {pv(min(S2.loc[t,'p_holm'] for t in ['sex','vo2kg5','phr5','spd1']))}). "
   f"Without the {int(INF.flag_cook.sum())} observations with Cook's distance > 4/n, the odds ratio for the respiratory exchange ratio was {f2(rer.OR_wo_cook)} "
   f"({ci2(rer.lo_wo_cook, rer.hi_wo_cook)}) and that for age {f2(age.OR_wo_cook)} ({ci2(age.lo_wo_cook, age.hi_wo_cook)}; Holm-adjusted P {pv(age.p_holm_wo_cook)}). "
   f"Leverage flagged {int(INF0.flag_lev.sum())} observations, DFBETAS {int(INF0.flag_dfbeta.sum())} and the Bonferroni residual limit {int(INF0.flag_resid.sum())}.")
@@ -144,7 +146,7 @@ A(f"With the ramp category added (data-informed sensitivity analysis), the odds 
   f"and a faster increase ({f2(SR.loc['ramp_fast','OR'])}, {ci2(SR.loc['ramp_fast','lo'], SR.loc['ramp_fast','hi'])}). In the post hoc analysis excluding tests with a peak respiratory "
   f"exchange ratio outside 0.9–1.6, the odds ratio from the pre-specified model was {f2(ph('PH1','S2 rer01 OR').est)} ({ci2(ph('PH1','S2 rer01 OR').lo, ph('PH1','S2 rer01 OR').hi)}).")
 A('')
-A('## Definition dependence and accompanying responses (Figs. 4 and 5)')
+A('## Definition dependence and accompanying responses (Fig. 4)')
 A('')
 dd = S3.drop('D120 (primary)')
 A(f"The four alternative definitions classified {pct(dd.p.min())}% to {pct(dd.p.max())}% of the same {int(P1.n)} tests as flattening, compared with {pct(S3.loc['D120 (primary)','p'])}% "
@@ -154,31 +156,60 @@ A('')
 A(f"A VO₂ slope ≤ 0 over the same 120 s accompanied {int(pos.vo2_plateau)} of {int(pos.n)} tests with flattening ({pct(pos.p)}%, 95% CI {ci_pct(pos.lo, pos.hi)}) and "
   f"{int(neg.vo2_plateau)} of {int(neg.n)} tests without ({pct(neg.p)}%, {ci_pct(neg.lo, neg.hi)}). The median heart rate slope over the final 120 s was "
   f"{pos.hr_slope_median:.1f} beats·min⁻¹ per min (IQR {pos.hr_slope_q1:.1f}–{pos.hr_slope_q3:.1f}) in tests with flattening and {neg.hr_slope_median:.1f} "
-  f"({neg.hr_slope_q1:.1f}–{neg.hr_slope_q3:.1f}) in tests without (Fig. 5).")
+  f"({neg.hr_slope_q1:.1f}–{neg.hr_slope_q3:.1f}) in tests without (Fig. 4c–e).")
 A('')
-A('## Secondary machine-learning analyses (Fig. 6)')
+SC = pd.read_csv(os.path.join(SUPPF, 'supp_checks.csv')); SC = SC[(SC.panel == 'S3d')]
+md = lambda m, c: f"{float(SC[(SC.a == m) & (SC.b == f'F={c}')].value.iloc[0]):.2f}"
+sg = lambda D, lv: f"{f2(D[D.level == lv].est.iloc[0])} (95% CI {ci2(D[D.level == lv].lo.iloc[0], D[D.level == lv].hi.iloc[0])})"
+assert (A1.loc[['LR', 'RF', 'HGB', 'MLP'], 'lo'] > 0.5).all() and A4.hi < 0.40 and a2('HR+speed+resp','Ridge').hi < .4 and a2('HR+speed+resp','CNN').hi < .4   # 문장의 '모든 모델 하한 > 0.5' · 'A4 상한 < 0.40'
+A('## Secondary machine-learning analyses (Fig. 5)')
 A('')
 A(f"These analyses used all {int(AFL.loc['A1 / A2 tests','n'])} evaluable adult tests from {int(AFL.loc['A1 / A2 participants','n'])} participants with participant-grouped cross-validation. "
-  f"Information available 2 min before the end of exercise predicted flattening better than chance but weakly: area under the curve {ap('LR')} for logistic regression, "
-  f"{ap('RF')} for random forest, {ap('HGB')} for gradient boosting and {ap('MLP')} for the multilayer perceptron (Fig. 6a). No machine-learning model was better than logistic regression "
+  f"Information available 2 min before the end of exercise predicted flattening with an area under the curve of {ap('LR')} for logistic regression, "
+  f"{ap('RF')} for random forest, {ap('HGB')} for gradient boosting and {ap('MLP')} for the multilayer perceptron (Fig. 5a; Fig. S3; Table S1); the lower limit exceeded 0.5 for every model (pre-specified criterion), and the median out-of-fold predicted probability was {md('LR',0)} in tests without and {md('LR',1)} in tests with flattening for logistic regression ({md('RF',0)} and {md('RF',1)} for random forest; Fig. 5d). No machine-learning model was better than logistic regression "
   f"after Holm adjustment (random forest − logistic {C1.loc['RF','diff']:.3f}, 95% CI {C1.loc['RF','lo']:.4f} to {C1.loc['RF','hi']:.3f}; unadjusted P {pv(C1.loc['RF','p'])}, Holm-adjusted P {pv(C1.loc['RF','p_holm'])}). "
-  f"The most informative inputs of the random forest (permutation importance) were {top[0]}, {top[1]} and {top[2]}. Performance was similar in men and women and across age groups "
-  f"(area under the curve {f2(SGa.est.min())}–{f2(SGa.est.max())}).")
+  f"The most informative inputs of the random forest (permutation importance) were {top[0]}, {top[1]} and {top[2]} (Fig. 5e). The area under the curve of the random forest was {sg(SGa,'Male')} in men, {sg(SGa,'Female')} in women and "
+  f"{f2(SGa[SGa.stratifier=='age'].est.min())}–{f2(SGa[SGa.stratifier=='age'].est.max())} across the three age groups.")
 A('')
 A(f"Peak O₂ pulse was estimated from heart rate, speed and anthropometric data with a mean absolute error of {f2(A3.loc['Linear','mae'])} mL·beat⁻¹ "
   f"(95% CI {ci2(A3.loc['Linear','mae_lo'], A3.loc['Linear','mae_hi'])}; R² {f2(A3.loc['Linear','r2'])}) by linear regression, against {f2(A3.loc['Dummy','mae'])} for the mean-only model; "
-  f"no machine-learning model was more accurate (Holm-adjusted P ≥ {f2(C3.p_holm.min())}; Fig. 6b); for the random forest the error was {f2(SGm[SGm.level=='Female'].est.iloc[0])} mL·beat⁻¹ in women and {f2(SGm[SGm.level=='Male'].est.iloc[0])} in men. Clustering the shape of the whole-test O₂ pulse curve selected the largest "
+  f"no machine-learning model was more accurate (Holm-adjusted P ≥ {f2(C3.p_holm.min())}; Fig. 5b; Fig. S4); for the random forest the error was {sg(SGm,'Female')} mL·beat⁻¹ in women and {sg(SGm,'Male')} in men. Clustering the shape of the whole-test O₂ pulse curve selected the largest "
   f"pre-specified number of clusters (k = {int(A4.k_best)}), and a post hoc extension showed that the information criterion kept decreasing up to k = {kmin}; "
-  f"cluster membership agreed poorly between repeat tests (κ {f2(A4.kappa)}, 95% CI {ci2(A4.lo, A4.hi)}; {int(A4.n_pairs)} pairs).")
+  f"agreement of cluster membership between repeat tests was κ {f2(A4.kappa)} (95% CI {ci2(A4.lo, A4.hi)}; {int(A4.n_pairs)} pairs), with an upper limit below 0.40.")
 A('')
 hs, hr_ = a2('HR+speed', 'GRU'), a2('HR+speed+resp', 'GRU')
+D2 = ra('A2_per_test.csv'); g0 = D2[(D2.tier == 'HR+speed') & (D2.model == 'Ridge')]; nf, nt = int(g0.F.sum()), len(g0); fm = nf / nt   # 참가자 단위(로컬) — 집계만 원고로
+miss = D2[D2.F == 1].groupby(['tier', 'model']).F_hat.apply(lambda x: 100 * (x == 0).mean())
 kmax_hs = A2[A2.tier == 'HR+speed'].hi.max()
-A(f"Flattening classified from O₂ pulse curves reconstructed without gas analysis agreed poorly with flattening classified from measured curves. With heart rate and speed as inputs, "
+A(f"Flattening classified from O₂ pulse curves reconstructed without gas analysis was compared with flattening classified from measured curves. With heart rate and speed as inputs, "
   f"κ was {f2(A2[A2.tier=='HR+speed'].kappa.min())}–{f2(A2[A2.tier=='HR+speed'].kappa.max())} across ridge regression, the convolutional network and the recurrent network "
   f"(upper limits ≤ {f2(kmax_hs)}). Adding respiratory rate and minute ventilation raised κ to {f2(hr_.kappa)} (95% CI {ci2(hr_.lo, hr_.hi)}) for the recurrent network, "
-  f"an interval that included 0.40, so agreement could not be judged; the other two models remained below 0.40 (Fig. 6c). "
+  f"an interval that included 0.40, so agreement could not be judged; the upper limits of the other two models were {f2(a2('HR+speed+resp','Ridge').hi)} and {f2(a2('HR+speed+resp','CNN').hi)} (Fig. 5c; Fig. S5). "
+  f"The reconstructed curves classified {100 * A2.prev_hat.min():.1f}% to {100 * A2.prev_hat.max():.1f}% of tests as flattening, against {100 * fm:.1f}% ({nf} of {nt}) for the measured curves: "
+  f"in tests with measured flattening, the slope of the reconstructed O₂ pulse remained above zero in {miss.min():.0f}% to {miss.max():.0f}% across the six models (Fig. 5f, g). "
   f"The mean absolute error of the reconstructed oxygen uptake was {hr_.vo2_mae:.0f} mL·min⁻¹ over the whole test and {hr_.vo2_mae_last120:.0f} mL·min⁻¹ over the final 120 s for this model, "
   f"and {A2.vo2_mae.min():.0f}–{A2.vo2_mae.max():.0f} mL·min⁻¹ over the whole test across the six models.")
+A('')
+XG = pd.read_csv(os.path.join(XAI, 'X1_agreement.csv')).set_index('shap'); XS = pd.read_csv(os.path.join(XAI, 'X2_summary.csv')).set_index('group')
+XL = pd.read_csv(os.path.join(XAI, 'X3_ale.csv')).groupby(['feature', 'edge_index']).agg(edge=('edge', 'first'), ale=('ale', 'mean')).reset_index()
+g0, gp = XG.loc['mean_abs_shap_rep0'], XG.loc['mean_abs_shap_pathdep_rep0']
+assert g0.top1_same and g0.top3_same and gp.top3_same and g0.speed_slope_rank == 1
+def sign_change(f):   # 평균 ALE가 음에서 양으로 바뀌는 마지막 인접 경계
+    d = XL[XL.feature == f].sort_values('edge'); i = [k for k in range(1, len(d)) if d.ale.iloc[k - 1] < 0 <= d.ale.iloc[k]][-1]; return d.edge.iloc[i - 1], d.edge.iloc[i], d.ale.max()
+ss = XL[XL.feature == 'speed_slope'].sort_values('edge'); neg = ss[ss.ale < 0]
+assert ss.ale.iloc[0] > 0 and ss.ale.iloc[-1] > 0 and list(neg.edge_index) == list(range(neg.edge_index.min(), neg.edge_index.max() + 1))   # 음의 구간은 하나
+el, rr = sign_change('elapsed_c'), sign_change('rer_c')
+pr, gx = XS.loc['Protocol'], XS.loc['Gas exchange level']
+A((f"In post hoc analyses of the random forest (Fig. S6), the ranking of the inputs by mean absolute SHAP value agreed with the pre-specified permutation ranking "
+  f"(Spearman ρ {f2(g0.spearman_rho)}; {f2(gp.spearman_rho)} with path-dependent SHAP values); the rate of speed increase ranked first and the same three inputs ranked highest with both methods. "
+  f"Permuting groups of inputs together reduced the area under the curve by {pr['mean']:.3f} (fold range {pr['min']:.3f} to {pr['max']:.3f}) for the protocol inputs, "
+  f"{gx['mean']:.3f} ({gx['min']:.3f} to {gx['max']:.3f}) for the gas-exchange levels, {XS.loc['Physiological slopes','mean']:.3f} for the physiological slopes, "
+  f"{XS.loc['Heart rate level','mean']:.3f} for the heart rate level and {XS.loc['Body size and demographics','mean']:.4f} for body size and demographics; "
+  f"for the gas-exchange levels the group value exceeded the sum of the single-input values ({gx['sum_single_perm']:.3f}). "
+  f"In exploratory accumulated local effects, the contribution of the rate of speed increase to the predicted probability was negative (minimum {ss.ale.min():.3f}) "
+  f"between {neg.edge.min():.3f} and {neg.edge.max():.3f} km·h⁻¹·min⁻¹ and positive (up to {ss.ale.max():.3f}) for slower and faster increases; "
+  f"the contributions of elapsed time and the respiratory exchange ratio changed from negative to positive between {el[0]:.1f} and {el[1]:.1f} min and between {rr[0]:.2f} and {rr[1]:.2f}, "
+  f"reaching {el[2]:.3f} and {rr[2]:.3f}.").replace('-0.', '−0.'))
 A('')
 
 
@@ -208,7 +239,7 @@ T2 = pd.DataFrame(T2); T2.to_csv(os.path.join(OUT, 'Table2_logistic.csv'), index
 def md(df): return '\n'.join(['| ' + ' | '.join(df.columns) + ' |', '|' + '---|' * len(df.columns)] + ['| ' + ' | '.join(map(str, r_)) + ' |' for r_ in df.values])
 A('## Table 1')
 A('')
-A(f"Table 1. Characteristics of the participants in the prevalence analysis (first sealed test, n = {len(P1S)}).")
+A(f"Table 1 Characteristics of the participants in the prevalence analysis (first sealed test, n = {len(P1S)}).")
 A('')
 A(md(T1))
 A('')
@@ -216,37 +247,43 @@ A('Exercise duration is the time from the start of the recording, including the 
 A('')
 A('## Table 2')
 A('')
-A(f"Table 2. Factors associated with O₂ pulse flattening (n = {int(rer.n)} tests, {int(rer.events)} with flattening).")
+A(f"Table 2 Factors associated with O₂ pulse flattening (n = {int(rer.n)} tests, {int(rer.events)} with flattening).")
 A('')
 A(md(T2))
 A('')
-A('Model 1 is the pre-specified model; Model 2 adds the ramp category (sensitivity analysis added after an exploratory observation). † Unadjusted P; ramp terms were not part of the Holm family. '
+A('Model 1 is the pre-specified model; Model 2 adds the ramp category (data-informed sensitivity analysis). † Unadjusted P; ramp terms were not part of the Holm family. '
   'Values are odds ratios (95% CI) from logistic regression with Wald intervals; P values are Holm-adjusted across the six pre-specified factors. '
   'Abbreviations: CI, confidence interval; OR, odds ratio; VO₂peak, peak oxygen uptake.')
 A('')
 A('## Figure legends (draft)')
 A('')
-A(f"Figure 1. O₂ pulse flattening in the final 120 s and its test–retest agreement. (a) O₂ pulse slope of every analysed test by sex (points with violin), with flattening (slope ≤ 0) marked and the mean slope (95% CI) shown as a diamond. "
-  f"(b) Prevalence with reference lines at 10% (decision threshold), 20% {{Perim, 2011}} and 35% {{Mainzer, 2026}}. (c) Slopes of the first two tests in the {int(P2.n_pairs)} test–retest pairs; "
-  f"coloured lines mark pairs whose classification changed. Values are % (Wilson 95% CI) in (b) and Cohen κ (95% CI, participant bootstrap, 2,000 resamples) in (c). "
-  f"Abbreviations: CI, confidence interval.")
+A("Fig. 1 Study flow and analysis windows. (a) Tests and participants from the registry to the analytic samples; the screening subset was used before the analysis plan was fixed, and all estimates of prevalence and test–retest agreement come from the sealed subset; the secondary machine-learning analyses used all evaluable adult tests. (b) Windows relative to the end of exercise, defined as the first time after the maximal speed at which speed fell more than 2 km·h⁻¹ below its maximum: primary definition (least-squares slope of O₂ pulse over twelve 10-s bins in the final 120 s; slope ≤ 0, flattening), pre-specified sensitivity windows and bin width, the rate of speed increase used for the data-informed protocol categories, and the inputs and prediction time of the prediction task (A1). The four alternative definitions, which refer to thirds of the test, are described in Methods.")
 A('')
-A("Figure 2. Robustness of prevalence and test–retest agreement. Filled circles, sensitivity analyses (pre-specified except the standard-ramp analysis, added after an exploratory observation); dashed lines, decision thresholds (10% and κ 0.40); open circles, post hoc analyses; n is tests (prevalence) or pairs (κ). "
-  "Values are % (Wilson 95% CI; participant-clustered bootstrap CI for all sealed tests) and Cohen κ (95% CI, participant bootstrap). Abbreviations: CI, confidence interval; RER, respiratory exchange ratio.")
+A(f"Fig. 2 Prevalence of O₂ pulse flattening in the final 120 s, its test–retest agreement and its robustness. (a) O₂ pulse slope of the {int(P1.n)} analysed first tests (points with violin); triangles, flattening (slope ≤ 0); open circles, no flattening; diamond, mean slope (95% CI). "
+  f"(b) Slopes of the first two tests in the {int(P2.n_pairs)} test–retest pairs; solid coloured lines, pairs whose classification changed; dashed grey lines, unchanged pairs. "
+  f"(c) Prevalence and (d) Cohen κ in the primary analysis (shaded row) and in the sensitivity analyses: filled circles, pre-specified; diamond, data-informed standard-ramp analysis (added after an exploratory observation); open circles, post hoc; "
+  f"dashed coloured lines, decision thresholds (10% and κ 0.40); grey lines in (c), 20% {{Perim, 2011}} and 35% {{Mainzer, 2026}}. "
+  f"Numbers in the panels are the number and percentage of tests with flattening in (a); κ, the number of pairs, raw agreement and the pairs by classification in (b); and the estimate (95% CI) with the number of tests (c) or pairs (d) beside each row. "
+  f"Values are % (Wilson 95% CI; participant-clustered bootstrap CI for all sealed tests) and Cohen κ (95% CI, participant bootstrap, 2,000 resamples). Abbreviations: CI, confidence interval; RER, respiratory exchange ratio.")
 A('')
-A("Figure 3. Prevalence of flattening by (a) sex, (b) age group and (c) rate of speed increase in the final 120 s (data-informed analysis). Jittered points at 0 and 100% are individual tests. Values are % (Wilson 95% CI) with n per group. "
+A("Fig. 3 Prevalence of flattening by (a) sex, (b) age group and (c) rate of speed increase in the final 120 s (data-informed analysis). Jittered points at 0 and 100% are individual tests (triangles, flattening; open circles, no flattening). Values are % (Wilson 95% CI) with n per group. "
   "Abbreviations: CI, confidence interval.")
 A('')
-A("Figure 4. Dependence on the definition of flattening. (a) Prevalence under five definitions in the same tests: D120, primary (slope ≤ 0 over the final 120 s); Dthird, slope ≤ 0 over the last third; Dratio, last-third slope ≤ 25% of the middle-third slope; Ddecl, early peak with a final decline; Dci, upper 95% limit of the primary slope ≤ 0. (b) Agreement of each alternative definition with the primary definition. Values are % (Wilson 95% CI) in (a) "
-  "and Cohen κ (bootstrap 95% CI, one test per participant) in (b). Abbreviations: CI, confidence interval.")
+A("Fig. 4 Dependence on the definition of flattening and responses over the final 120 s. (a) Prevalence under five definitions in the same tests: D120, primary (slope ≤ 0 over the final 120 s); Dthird, slope ≤ 0 over the last third; Dratio, last-third slope ≤ 25% of the middle-third slope; Ddecl, early peak with a final decline; Dci, upper 95% limit of the primary slope ≤ 0. (b) Agreement of each alternative definition with the primary definition. Filled circle, primary definition; open squares, alternative definitions. "
+  "(c) O₂ pulse, (d) VO₂ and (e) heart rate over the final 120 s in tests with and without flattening by the primary definition. Grey lines are individual tests; group means of 10-s bins are shown for tests without flattening (solid line, circles) and with flattening (dashed line, triangles), with shaded 95% CI. "
+  "Numbers in the panels are % (Wilson 95% CI) and k/n in (a); Cohen κ (bootstrap 95% CI, one test per participant) in (b), with the range of κ between any two of the five definitions; the percentage (Wilson 95% CI) and number of tests with a VO₂ slope ≤ 0 over the same 120 s in (d); and the median (IQR) heart rate slope over the final 120 s (beats·min⁻¹ per min) in (e), in tests with (upper line) and without flattening (lower line). "
+  "Abbreviations: CI, confidence interval; HR, heart rate; IQR, interquartile range; VO₂, oxygen uptake.")
 A('')
-A("Figure 5. (a) O₂ pulse, (b) VO₂ and (c) heart rate over the final 120 s in tests with and without flattening. Grey lines are individual tests; coloured lines are group means of 10-s bins. Values are mean (95% CI). Abbreviations: HR, heart rate; VO₂, oxygen uptake.")
-A('')
-A("Figure 6. Secondary machine-learning analyses. (a) Prediction of flattening 2 min before the end of exercise. (b) Estimation of peak O₂ pulse without gas analysis. "
-  "(c) Agreement of flattening classified from reconstructed and measured O₂ pulse curves. Points are outer folds (5 × 5 participant-grouped cross-validation) in (a) and (b). "
-  "Values are mean (95% CI, Nadeau–Bengio corrected) in (a) and (b) and Cohen κ (95% CI, participant bootstrap) in (c). Abbreviations: AUC, area under the receiver operating "
+A("Fig. 5 Secondary machine-learning analyses. (a) Prediction of flattening 2 min before the end of exercise. (b) Estimation of peak O₂ pulse without gas analysis. "
+  "(c) Agreement of flattening classified from reconstructed and measured O₂ pulse curves. Open circles are outer folds (5 × 5 participant-grouped cross-validation) and diamonds are means in (a) and (b); in (c), open circles, heart rate and speed as inputs; triangles, with respiratory rate and minute ventilation added; dashed lines, 0.5 (a) and κ 0.40 (c); dotted line in (b), mean-only model. "
+  "(d) Out-of-fold predicted probability of flattening (mean of the 5 repeats) in tests without (open circles) and with flattening (triangles); bars, medians. "
+  "(e) Six most important inputs of the random forest (permutation importance; inputs measured 2 min before the end of exercise). "
+  "(f, g) Slope of the reconstructed against the measured O₂ pulse curve over the final 120 s for the recurrent network with heart rate and speed (f) and with respiratory rate and minute ventilation added (g); "
+  "dotted lines at zero divide the 2 × 2 table (counts in the corners); triangles, classification differs from the measured one; points beyond ±3 mL·beat⁻¹·min⁻¹ are not shown. "
+  "Numbers below the model names are the mean and its 95% CI (and R² in b) in (a) and (b); numbers in the panels are κ (95% CI) in (c), the mean AUC in (d) and the importance in (e); in (f) and (g), κ (95% CI) and the percentage of tests classified as flattening from the reconstructed curves (measured curves in parentheses). "
+  "Values are mean (95% CI, Nadeau–Bengio corrected) in (a) and (b) and Cohen κ (95% CI, participant bootstrap) in (c), (f) and (g). Abbreviations: AUC, area under the receiver operating "
   "characteristic curve; CI, confidence interval; CNN, convolutional neural network; GRU, gated recurrent unit; HGB, histogram gradient boosting; LR, logistic regression; "
-  "MAE, mean absolute error; MLP, multilayer perceptron; RF, random forest.")
+  "MAE, mean absolute error; MLP, multilayer perceptron; RER, respiratory exchange ratio; RF, random forest; RR, respiratory rate; VE, minute ventilation.")
 open(os.path.join(OUT, 'results_draft.md'), 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 body = '\n'.join(l for l in L if not l.startswith('|') and not l.startswith('<!--'))
 i0, i1 = body.index('## Participants'), body.index('## Table 1')

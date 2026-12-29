@@ -1,0 +1,35 @@
+check,a,b
+ALE f = 2x1 + x2 (corr 0.9): curve = 2(z − z0) − centre,8.881784197001252e-16,0.0
+"ALE f = x1·x2 (corr 0.9): bin effect = Δz·mean(x2|bin), independent pd.cut",8.881784197001252e-16,0.0
+grouped permutation: signal group > 0.2,0.4884417767106843,0.2
+grouped permutation: noise group |imp| < 0.01,0.0014037615046018303,0.01
+SHAP interventional additivity rep0 fold0 (rows > 1e-6: 1/166),0.0016538771212497583,0.01
+SHAP path-dependent additivity rep0 fold0,7.216449660063518e-16,1e-09
+SHAP interventional additivity rep0 fold1 (rows > 1e-6: 169/169),0.000792066028139804,0.01
+SHAP path-dependent additivity rep0 fold1,9.992007221626409e-16,1e-09
+SHAP interventional additivity rep0 fold2 (rows > 1e-6: 170/170),0.005150002232383266,0.01
+SHAP path-dependent additivity rep0 fold2,2.0539125955565396e-15,1e-09
+SHAP interventional additivity rep0 fold3 (rows > 1e-6: 163/163),0.0012393527643220215,0.01
+SHAP path-dependent additivity rep0 fold3,7.216449660063518e-16,1e-09
+SHAP interventional additivity rep0 fold4 (rows > 1e-6: 166/166),0.0023773259737090435,0.01
+SHAP path-dependent additivity rep0 fold4,4.440892098500626e-16,1e-09
+SHAP interventional additivity rep1 fold0 (rows > 1e-6: 3/171),0.0024230768069396502,0.01
+SHAP interventional additivity rep1 fold1 (rows > 1e-6: 2/162),0.0017361100742236957,0.01
+SHAP interventional additivity rep1 fold2 (rows > 1e-6: 166/166),0.0017846644495372876,0.01
+SHAP interventional additivity rep1 fold3 (rows > 1e-6: 171/171),0.0046176385430206635,0.01
+SHAP interventional additivity rep1 fold4 (rows > 1e-6: 164/164),0.001379721157351299,0.01
+SHAP interventional additivity rep2 fold0 (rows > 1e-6: 166/166),0.001475686355623007,0.01
+SHAP interventional additivity rep2 fold1 (rows > 1e-6: 168/168),0.0021340644014063437,0.01
+SHAP interventional additivity rep2 fold2 (rows > 1e-6: 166/166),0.0033049421141552043,0.01
+SHAP interventional additivity rep2 fold3 (rows > 1e-6: 164/164),0.002182377194378027,0.01
+SHAP interventional additivity rep2 fold4 (rows > 1e-6: 170/170),0.003272830479318256,0.01
+SHAP interventional additivity rep3 fold0 (rows > 1e-6: 171/171),0.00252891696495261,0.01
+SHAP interventional additivity rep3 fold1 (rows > 1e-6: 167/167),0.004154657627317815,0.01
+SHAP interventional additivity rep3 fold2 (rows > 1e-6: 166/166),0.00011674371674108563,0.01
+SHAP interventional additivity rep3 fold3 (rows > 1e-6: 162/162),4.209343496486273e-05,0.01
+SHAP interventional additivity rep3 fold4 (rows > 1e-6: 168/168),0.0046655338942827584,0.01
+SHAP interventional additivity rep4 fold0 (rows > 1e-6: 156/156),0.004344535265474014,0.01
+SHAP interventional additivity rep4 fold1 (rows > 1e-6: 175/175),0.004274664345869594,0.01
+SHAP interventional additivity rep4 fold2 (rows > 1e-6: 170/170),0.006997178670221871,0.01
+SHAP interventional additivity rep4 fold3 (rows > 1e-6: 2/168),0.004782619573617919,0.01
+SHAP interventional additivity rep4 fold4 (rows > 1e-6: 165/165),0.0022738306039345457,0.01
